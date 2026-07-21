@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["IGI", "SCS", "IRI"],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "G": { "item": "minecraft:glass" },
+    "S": { "item": "minecraft:spyglass" },
+    "C": { "item": "minecraft:comparator" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": { "id": "patientzero:medical_analyzer" }
+}

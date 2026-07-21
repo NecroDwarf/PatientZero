@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "patientzero:block/virus_constructor" }
+  }
+}

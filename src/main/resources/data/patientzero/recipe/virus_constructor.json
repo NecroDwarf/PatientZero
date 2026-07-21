@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["IOI", "GBG", "IDI"],
+  "key": {
+    "I": { "item": "minecraft:iron_block" },
+    "O": { "item": "minecraft:observer" },
+    "G": { "item": "minecraft:tinted_glass" },
+    "B": { "item": "minecraft:brewing_stand" },
+    "D": { "item": "minecraft:diamond" }
+  },
+  "result": { "id": "patientzero:virus_constructor" }
+}

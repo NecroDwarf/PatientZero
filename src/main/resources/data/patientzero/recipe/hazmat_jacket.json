@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["L L", "LYL", "LYL"],
+  "key": {
+    "L": { "item": "minecraft:leather" },
+    "Y": { "item": "minecraft:yellow_wool" }
+  },
+  "result": { "id": "patientzero:hazmat_jacket" }
+}

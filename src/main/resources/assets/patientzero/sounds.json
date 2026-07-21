@@ -1,0 +1,18 @@
+{
+  "cough": {
+    "subtitle": "subtitles.patientzero.cough",
+    "sounds": ["patientzero:cough"]
+  },
+  "sneeze": {
+    "subtitle": "subtitles.patientzero.sneeze",
+    "sounds": ["patientzero:sneeze"]
+  },
+  "machine_complete": {
+    "subtitle": "subtitles.patientzero.machine_complete",
+    "sounds": ["patientzero:machine_complete"]
+  },
+  "injection": {
+    "subtitle": "subtitles.patientzero.injection",
+    "sounds": ["patientzero:injection"]
+  }
+}

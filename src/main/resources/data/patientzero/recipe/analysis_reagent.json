@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:glowstone_dust" },
+    { "item": "minecraft:sugar" },
+    { "item": "minecraft:potion" }
+  ],
+  "result": { "id": "patientzero:analysis_reagent", "count": 4 }
+}
