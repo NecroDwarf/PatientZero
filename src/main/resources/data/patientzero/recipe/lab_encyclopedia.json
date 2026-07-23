@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" P ", "RBR", " A "],
+  "key": {
+    "P": { "item": "minecraft:paper" },
+    "R": { "item": "minecraft:redstone" },
+    "B": { "item": "minecraft:book" },
+    "A": { "item": "patientzero:analysis_reagent" }
+  },
+  "result": { "id": "patientzero:lab_encyclopedia" }
+}

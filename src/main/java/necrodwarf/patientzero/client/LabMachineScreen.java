@@ -2,6 +2,7 @@ package necrodwarf.patientzero.client;
 
 import necrodwarf.patientzero.Config;
 import necrodwarf.patientzero.genetics.GeneModule;
+import necrodwarf.patientzero.item.LabEncyclopediaItem;
 import necrodwarf.patientzero.lab.LabMachineBlockEntity;
 import necrodwarf.patientzero.lab.LabMachineMenu;
 import necrodwarf.patientzero.lab.MachineKind;
@@ -26,9 +27,9 @@ public final class LabMachineScreen extends AbstractContainerScreen<LabMachineMe
 
     public LabMachineScreen(LabMachineMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = menu.kind() == MachineKind.CONSTRUCTOR ? 408 : 248;
+        imageWidth = menu.kind() == MachineKind.CONSTRUCTOR ? 432 : 248;
         imageHeight = 244;
-        inventoryLabelX = menu.kind() == MachineKind.CONSTRUCTOR ? 123 : 43;
+        inventoryLabelX = menu.kind() == MachineKind.CONSTRUCTOR ? 135 : 43;
         inventoryLabelY = 153;
     }
 
@@ -49,6 +50,8 @@ public final class LabMachineScreen extends AbstractContainerScreen<LabMachineMe
 
         addRenderableWidget(button(Component.translatable("gui.patientzero.start"), 8, 87, 112, () -> send(6)));
         addRenderableWidget(button(Component.translatable("gui.patientzero.clear"), 128, 87, 112, () -> send(7)));
+        addRenderableWidget(button(Component.translatable("gui.patientzero.open_encyclopedia"), 256, 132, 164,
+                this::openEncyclopedia));
         refreshSelectionButtons();
     }
 
@@ -77,7 +80,7 @@ public final class LabMachineScreen extends AbstractContainerScreen<LabMachineMe
         graphics.fill(left + 4, top + 4, left + editorRight, top + 106, 0xFF1D292D);
         graphics.fill(left + 4, top + 108, left + editorRight, top + 155, 0xFF26363A);
         if (menu.kind() == MachineKind.CONSTRUCTOR) {
-            graphics.fill(left + 248, top + 4, left + 404, top + 155, 0xFF172226);
+            graphics.fill(left + 248, top + 4, left + 428, top + 155, 0xFF172226);
             graphics.fill(left + 247, top + 4, left + 248, top + 155, 0xFF37525A);
         }
         graphics.fill(left + 4, top + 157, left + imageWidth - 4, top + imageHeight - 4, 0xFF20272A);
@@ -114,7 +117,8 @@ public final class LabMachineScreen extends AbstractContainerScreen<LabMachineMe
             renderInstructions(graphics);
         }
 
-        graphics.drawString(font, Component.translatable("gui.patientzero.inputs"), 18, 104, 0x93C7D1, false);
+        graphics.drawString(font, Component.translatable(menu.kind() == MachineKind.CONSTRUCTOR
+                ? "gui.patientzero.constructor.components" : "gui.patientzero.inputs"), 18, 104, 0x93C7D1, false);
         Component outputs = Component.translatable("gui.patientzero.outputs");
         graphics.drawString(font, outputs, 240 - font.width(outputs), 104, 0x93C7D1, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xA8B5B8, false);
@@ -148,32 +152,40 @@ public final class LabMachineScreen extends AbstractContainerScreen<LabMachineMe
     private void renderVirusPreview(GuiGraphics graphics) {
         LabMachineBlockEntity machine = menu.machine();
         int x = 256;
-        int width = 140;
-        graphics.drawString(font, fit(Component.translatable("gui.patientzero.preview.title"), width), x, 8,
+        int width = 164;
+        GeneModule module = machine.currentModule();
+        Component moduleName = module == null
+                ? Component.translatable("gui.patientzero.no_genes")
+                : Component.translatable(module.translationKey());
+        graphics.drawString(font, fit(Component.translatable("gui.patientzero.gene_panel.title"), width), x, 8,
                 0x8EDBC6, false);
-        graphics.drawString(font, fit(Component.translatable("gui.patientzero.preview.lethality",
-                machine.previewLethality()), width), x, 22, 0xE98575, false);
-        graphics.drawString(font, fit(Component.translatable("gui.patientzero.preview.transmissibility",
-                machine.previewTransmissibility()), width), x, 33, 0xE7C36A, false);
-        graphics.drawString(font, fit(Component.translatable("gui.patientzero.preview.stability",
-                machine.previewStability()), width), x, 44, 0x80C9D8, false);
-        graphics.drawString(font, fit(Component.translatable("gui.patientzero.preview.heat",
-                machine.previewHeatResistance()), width), x, 55, 0xE59A58, false);
-        graphics.drawString(font, fit(Component.translatable("gui.patientzero.preview.immunity",
-                machine.previewImmuneEvasion()), width), x, 66, 0xB9A4DF, false);
+        graphics.drawString(font, fit(moduleName, width), x, 20, 0x69E0B6, false);
+        drawWrapped(graphics, Component.translatable("gui.patientzero.gene_panel.source",
+                formattedSources(machine.currentModuleSources())), x, 32, width, 0x93C7D1, 49);
+        graphics.fill(x, 53, x + width, 54, 0xFF37525A);
+
+        drawPreviewStat(graphics, Component.translatable("gui.patientzero.preview.lethality",
+                machine.previewLethality()), machine.previewLethality(), x, 57, width, 0xFFE98575);
+        drawPreviewStat(graphics, Component.translatable("gui.patientzero.preview.transmissibility",
+                machine.previewTransmissibility()), machine.previewTransmissibility(), x, 69, width, 0xFFE7C36A);
+        drawPreviewStat(graphics, Component.translatable("gui.patientzero.preview.stability",
+                machine.previewStability()), machine.previewStability(), x, 81, width, 0xFF80C9D8);
+        drawPreviewStat(graphics, Component.translatable("gui.patientzero.preview.heat",
+                machine.previewHeatResistance()), machine.previewHeatResistance(), x, 93, width, 0xFFE59A58);
+        drawPreviewStat(graphics, Component.translatable("gui.patientzero.preview.immunity",
+                machine.previewImmuneEvasion()), machine.previewImmuneEvasion(), x, 105, width, 0xFFB9A4DF);
 
         int incubation = machine.previewIncubationTicks();
         double maximumDelay = 1.0 + Config.MAX_INNATE_IMMUNITY.get() / 200.0;
         int delayedIncubation = (int) Math.ceil(incubation * maximumDelay);
         graphics.drawString(font, fit(Component.translatable("gui.patientzero.preview.incubation",
-                duration(incubation), duration(delayedIncubation)), width), x, 79, 0xD5DFE1, false);
-        graphics.drawString(font, fit(Component.translatable("gui.patientzero.preview.contagious",
-                duration(incubation / 2), duration(delayedIncubation / 2)), width), x, 90, 0xD5DFE1, false);
+                duration(incubation), duration(delayedIncubation)), width), x, 120, 0xD5DFE1, false);
+    }
 
-        graphics.fill(x, 102, x + width, 103, 0xFF37525A);
-        int y = drawWrapped(graphics, Component.translatable("gui.patientzero.preview.spread"), x, 108, width, 0x93C7D1);
-        drawWrapped(graphics, Component.translatable("gui.patientzero.preview.symptoms",
-                String.join(", ", previewSymptoms(machine))), x, y + 2, width, 0xBFD9DE);
+    private void drawPreviewStat(GuiGraphics graphics, Component label, int value, int x, int y, int width, int color) {
+        graphics.fill(x, y + 9, x + width, y + 11, 0xFF26363A);
+        graphics.fill(x, y + 9, x + Math.round(width * value / 100.0F), y + 11, color);
+        graphics.drawString(font, fit(label, width), x, y, color, false);
     }
 
     private List<String> previewSymptoms(LabMachineBlockEntity machine) {
@@ -200,17 +212,27 @@ public final class LabMachineScreen extends AbstractContainerScreen<LabMachineMe
         if (menu.kind() != MachineKind.CONSTRUCTOR || menu.machine() == null) return;
         int panelLeft = leftPos + 248;
         int panelTop = topPos + 4;
-        int panelRight = leftPos + 404;
+        int panelRight = leftPos + 428;
         int panelBottom = topPos + 155;
         if (mouseX < panelLeft || mouseX >= panelRight || mouseY < panelTop || mouseY >= panelBottom) return;
 
         LabMachineBlockEntity machine = menu.machine();
+        GeneModule currentModule = machine.currentModule();
+        if (mouseY < panelTop + 52 && currentModule != null) {
+            List<FormattedCharSequence> geneLines = new ArrayList<>();
+            LabEncyclopediaItem.geneTooltip(currentModule)
+                    .forEach(component -> geneLines.addAll(font.split(component, 230)));
+            graphics.renderTooltip(font, geneLines, mouseX, mouseY);
+            return;
+        }
         int incubation = machine.previewIncubationTicks();
         double maximumDelay = 1.0 + Config.MAX_INNATE_IMMUNITY.get() / 200.0;
         int delayedIncubation = (int) Math.ceil(incubation * maximumDelay);
 
         List<Component> components = new ArrayList<>();
         components.add(Component.translatable("gui.patientzero.preview.title").withStyle(ChatFormatting.AQUA));
+        components.add(Component.translatable("gui.patientzero.gene_panel.source",
+                formattedSources(machine.currentModuleSources())).withStyle(ChatFormatting.DARK_AQUA));
         components.add(Component.translatable("gui.patientzero.preview.lethality", machine.previewLethality())
                 .withStyle(ChatFormatting.RED));
         components.add(Component.translatable("gui.patientzero.preview.transmissibility", machine.previewTransmissibility())
@@ -243,8 +265,12 @@ public final class LabMachineScreen extends AbstractContainerScreen<LabMachineMe
     }
 
     private int drawWrapped(GuiGraphics graphics, Component text, int x, int y, int width, int color) {
+        return drawWrapped(graphics, text, x, y, width, color, 145);
+    }
+
+    private int drawWrapped(GuiGraphics graphics, Component text, int x, int y, int width, int color, int maxY) {
         for (FormattedCharSequence line : font.split(text, width)) {
-            if (y > 145) return y;
+            if (y > maxY) return y;
             graphics.drawString(font, line, x, y, color, false);
             y += 10;
         }
@@ -295,8 +321,14 @@ public final class LabMachineScreen extends AbstractContainerScreen<LabMachineMe
         }
     }
 
+    private void openEncyclopedia() {
+        GeneModule module = menu.machine() == null ? null : menu.machine().currentModule();
+        Minecraft.getInstance().setScreen(new EncyclopediaScreen(this, module));
+    }
+
     private void renderSlotHelpLine(GuiGraphics graphics, int mouseX, int mouseY) {
-        Component text = Component.translatable("gui.patientzero.hover_hint");
+        Component text = Component.translatable(menu.kind() == MachineKind.CONSTRUCTOR
+                ? "gui.patientzero.constructor.workflow" : "gui.patientzero.hover_hint");
         for (int index = 0; index < LabMachineBlockEntity.SLOT_COUNT; index++) {
             Slot slot = menu.getSlot(index);
             if (isHovered(slot, mouseX, mouseY)) {
@@ -346,7 +378,9 @@ public final class LabMachineScreen extends AbstractContainerScreen<LabMachineMe
     private boolean isRequiredInput(int slot) {
         return switch (menu.kind()) {
             case EXTRACTOR -> slot == LabMachineBlockEntity.SLOT_PRIMARY || slot == LabMachineBlockEntity.SLOT_REAGENT;
-            case SEQUENCER -> slot == LabMachineBlockEntity.SLOT_CONTAINER;
+            case SEQUENCER -> slot == LabMachineBlockEntity.SLOT_PRIMARY
+                    || slot == LabMachineBlockEntity.SLOT_REAGENT
+                    || slot == LabMachineBlockEntity.SLOT_CONTAINER;
             case CONSTRUCTOR, INCUBATOR, ANALYZER -> slot == LabMachineBlockEntity.SLOT_PRIMARY
                     || slot == LabMachineBlockEntity.SLOT_REAGENT
                     || slot == LabMachineBlockEntity.SLOT_CONTAINER;
@@ -372,6 +406,18 @@ public final class LabMachineScreen extends AbstractContainerScreen<LabMachineMe
     private static String duration(int ticks) {
         int seconds = Math.max(1, Math.round(ticks / 20.0F));
         return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+    }
+
+    private String formattedSources(List<String> sources) {
+        if (sources.isEmpty()) return Component.translatable("gui.patientzero.gene_panel.no_source").getString();
+        List<String> names = sources.stream().limit(3).map(this::translatedEntityName).toList();
+        String result = String.join(", ", names);
+        return sources.size() > 3 ? result + " +" + (sources.size() - 3) : result;
+    }
+
+    private String translatedEntityName(String id) {
+        String path = id.contains(":") ? id.substring(id.indexOf(':') + 1) : id;
+        return Component.translatable("entity.minecraft." + path).getString();
     }
 
     private boolean isHovered(Slot slot, int mouseX, int mouseY) {

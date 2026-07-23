@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["IQL", "R R", "IQL"],
+  "key": {
+    "I": { "item": "minecraft:iron_block" },
+    "Q": { "item": "minecraft:quartz_block" },
+    "L": { "item": "minecraft:sea_lantern" },
+    "R": { "item": "minecraft:redstone_lamp" }
+  },
+  "result": { "id": "patientzero:decontamination_frame" }
+}

@@ -52,6 +52,10 @@ public enum GeneModule {
         return "gene.patientzero." + id();
     }
 
+    public String descriptionKey() {
+        return translationKey() + ".description";
+    }
+
     public int capacity() {
         return capacity;
     }

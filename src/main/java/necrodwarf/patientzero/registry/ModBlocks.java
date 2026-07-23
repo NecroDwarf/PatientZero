@@ -1,6 +1,8 @@
 package necrodwarf.patientzero.registry;
 
 import necrodwarf.patientzero.PatientZeroMod;
+import necrodwarf.patientzero.device.DecontaminationFrameBlock;
+import necrodwarf.patientzero.device.StatusScannerBlock;
 import necrodwarf.patientzero.lab.LabMachineBlock;
 import necrodwarf.patientzero.lab.MachineKind;
 import net.minecraft.world.level.block.SoundType;
@@ -17,6 +19,25 @@ public final class ModBlocks {
     public static final DeferredBlock<LabMachineBlock> VIRUS_CONSTRUCTOR = machine("virus_constructor", MachineKind.CONSTRUCTOR);
     public static final DeferredBlock<LabMachineBlock> PETRI_INCUBATOR = machine("petri_incubator", MachineKind.INCUBATOR);
     public static final DeferredBlock<LabMachineBlock> MEDICAL_ANALYZER = machine("medical_analyzer", MachineKind.ANALYZER);
+    public static final DeferredBlock<DecontaminationFrameBlock> DECONTAMINATION_FRAME = REGISTER.register(
+            "decontamination_frame",
+            () -> new DecontaminationFrameBlock(
+                    BlockBehaviour.Properties.of()
+                            .strength(3.5F, 8.0F)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()
+                            .noOcclusion()
+            )
+    );
+    public static final DeferredBlock<StatusScannerBlock> STATUS_SCANNER = REGISTER.register(
+            "status_scanner",
+            () -> new StatusScannerBlock(
+                    BlockBehaviour.Properties.of()
+                            .strength(3.5F, 8.0F)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()
+            )
+    );
 
     private ModBlocks() {
     }

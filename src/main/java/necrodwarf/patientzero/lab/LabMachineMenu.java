@@ -29,7 +29,7 @@ public final class LabMachineMenu extends AbstractContainerMenu {
         this.data = machine == null ? new SimpleContainerData(4) : machine.data();
         ItemStackHandler handler = machine == null ? new ItemStackHandler(MACHINE_SLOTS) : machine.inventory();
         MachineKind kind = machine == null ? MachineKind.EXTRACTOR : machine.kind();
-        int playerInventoryX = kind == MachineKind.CONSTRUCTOR ? 123 : 43;
+        int playerInventoryX = kind == MachineKind.CONSTRUCTOR ? 135 : 43;
 
         for (int slot = 0; slot < MACHINE_SLOTS; slot++) {
             int x = machineSlotX(kind, slot);

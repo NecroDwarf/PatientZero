@@ -5,8 +5,18 @@ import necrodwarf.patientzero.virus.VirusStrain;
 
 import java.util.List;
 
-public record BloodSample(String species, BloodType bloodType, int innateImmunity, List<VirusStrain> strains) {
+public record BloodSample(
+        String species,
+        String subjectId,
+        BloodType bloodType,
+        int innateImmunity,
+        List<InfectionSnapshot> infections
+) {
     public BloodSample {
-        strains = List.copyOf(strains);
+        infections = List.copyOf(infections);
+    }
+
+    public List<VirusStrain> strains() {
+        return infections.stream().map(InfectionSnapshot::strain).toList();
     }
 }

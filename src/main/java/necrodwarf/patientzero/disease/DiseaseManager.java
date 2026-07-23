@@ -1,12 +1,14 @@
 package necrodwarf.patientzero.disease;
 
 import necrodwarf.patientzero.Config;
+import necrodwarf.patientzero.data.InfectionSnapshot;
 import necrodwarf.patientzero.genetics.GeneModule;
 import necrodwarf.patientzero.genetics.GenomeCatalog;
 import necrodwarf.patientzero.genetics.GenomeDefinition;
 import necrodwarf.patientzero.registry.ModAttachments;
 import necrodwarf.patientzero.registry.ModSounds;
 import necrodwarf.patientzero.virus.VirusStrain;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -36,6 +38,17 @@ public final class DiseaseManager {
 
     public static List<VirusStrain> strains(LivingEntity entity) {
         return carrier(entity).infections().stream().map(InfectionInstance::strain).toList();
+    }
+
+    public static List<InfectionSnapshot> diagnostics(LivingEntity entity) {
+        DiseaseCarrier carrier = carrier(entity);
+        long now = entity.level().getGameTime();
+        return carrier.infections().stream().map(infection -> new InfectionSnapshot(
+                infection.strain(),
+                Math.max(0L, now - infection.infectedAt()),
+                effectivePhaseLength(infection.strain(), carrier, infection),
+                infection.treatment()
+        )).toList();
     }
 
     public static boolean tryInfect(LivingEntity target, VirusStrain strain, ExposureRoute route) {
@@ -97,6 +110,42 @@ public final class DiseaseManager {
         long now = entity.level().getGameTime();
         carrier.infections().forEach(infection -> infection.applyTreatment(35, now));
         return true;
+    }
+
+    public static DecontaminationResult decontaminate(LivingEntity entity) {
+        DiseaseCarrier carrier = carrier(entity);
+        long now = entity.level().getGameTime();
+        int destroyed = 0;
+        int suppressed = 0;
+        int resistant = 0;
+
+        Iterator<InfectionInstance> iterator = carrier.infections().iterator();
+        while (iterator.hasNext()) {
+            InfectionInstance infection = iterator.next();
+            VirusStrain strain = infection.strain();
+            int resistance = strain.stability()
+                    + (strain.has(GeneModule.ENVIRONMENTAL_SHELL) ? 35 : 0);
+            int susceptibility = Mth.clamp(100 - resistance, 0, 100);
+            long elapsed = Math.max(0L, now - infection.infectedAt());
+            int phase = effectivePhaseLength(strain, carrier, infection);
+
+            if (elapsed < phase && susceptibility >= 45) {
+                iterator.remove();
+                destroyed++;
+            } else if (susceptibility >= 25) {
+                infection.applyTreatment(12 + susceptibility / 5, now);
+                suppressed++;
+            } else {
+                resistant++;
+            }
+        }
+        return new DecontaminationResult(destroyed, suppressed, resistant);
+    }
+
+    public static boolean isDecontaminationVulnerable(VirusStrain strain) {
+        int resistance = strain.stability()
+                + (strain.has(GeneModule.ENVIRONMENTAL_SHELL) ? 35 : 0);
+        return resistance <= 55;
     }
 
     public static void tick(LivingEntity entity) {
@@ -200,11 +249,29 @@ public final class DiseaseManager {
         }
 
         if (strain.has(GeneModule.RESPIRATORY_TROPISM) || strain.has(GeneModule.AIRBORNE_CAPSID)) {
-            if (entity.getRandom().nextFloat() < 0.28F) {
+            float coughChance = strain.has(GeneModule.RESPIRATORY_TROPISM) ? 0.62F : 0.42F;
+            if (entity.getRandom().nextFloat() < coughChance) {
                 level.playSound(null, entity.blockPosition(),
                         entity.getRandom().nextBoolean() ? ModSounds.COUGH.get() : ModSounds.SNEEZE.get(),
-                        SoundSource.NEUTRAL, 0.75F, 0.88F + entity.getRandom().nextFloat() * 0.22F);
+                        SoundSource.NEUTRAL, 1.0F, 0.88F + entity.getRandom().nextFloat() * 0.22F);
+                level.sendParticles(
+                        ParticleTypes.CLOUD,
+                        entity.getX(),
+                        entity.getEyeY() - 0.12,
+                        entity.getZ(),
+                        5,
+                        0.22,
+                        0.08,
+                        0.22,
+                        0.025
+                );
             }
+        }
+    }
+
+    public record DecontaminationResult(int destroyed, int suppressed, int resistant) {
+        public boolean changedAnything() {
+            return destroyed > 0 || suppressed > 0;
         }
     }
 }

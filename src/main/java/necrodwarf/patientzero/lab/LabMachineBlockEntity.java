@@ -185,6 +185,14 @@ public final class LabMachineBlockEntity extends BlockEntity implements MenuProv
         return list.isEmpty() ? null : list.get(Math.floorMod(moduleCursor, list.size()));
     }
 
+    public List<String> currentModuleSources() {
+        GeneModule module = currentModule();
+        if (module == null) return List.of();
+        return researchList().stream()
+                .filter(species -> GenomeCatalog.get(species).genes().contains(module))
+                .toList();
+    }
+
     public int capacityUsed() {
         return selectedModules.stream().mapToInt(GeneModule::capacity).sum();
     }
@@ -356,7 +364,7 @@ public final class LabMachineBlockEntity extends BlockEntity implements MenuProv
     private int processingTime() {
         return switch (kind()) {
             case EXTRACTOR -> Config.EXTRACTOR_TIME.get();
-            case SEQUENCER -> inventory.getStackInSlot(SLOT_PRIMARY).isEmpty() ? 40 : Config.SEQUENCER_TIME.get();
+            case SEQUENCER -> Config.SEQUENCER_TIME.get();
             case CONSTRUCTOR -> Config.CONSTRUCTOR_TIME.get();
             case INCUBATOR -> StackData.readStrain(inventory.getStackInSlot(SLOT_PRIMARY))
                     .map(strain -> Config.INCUBATOR_BASE_TIME.get() + strain.lethality() * 6)
@@ -388,7 +396,6 @@ public final class LabMachineBlockEntity extends BlockEntity implements MenuProv
         boolean hasBlank = inventory.getStackInSlot(SLOT_CONTAINER).is(ModItems.BLANK_DATA_CARTRIDGE.get());
         if (!hasBlank || !outputEmpty(SLOT_RESULT)) return false;
         ItemStack sample = inventory.getStackInSlot(SLOT_PRIMARY);
-        if (sample.isEmpty()) return !research.isEmpty();
         return sample.is(ModItems.GENOME_SAMPLE.get())
                 && !StackData.readSpecies(sample, "genome_species").isBlank()
                 && inventory.getStackInSlot(SLOT_REAGENT).is(ModItems.ANALYSIS_REAGENT.get());
@@ -441,7 +448,6 @@ public final class LabMachineBlockEntity extends BlockEntity implements MenuProv
     private void completeExtraction() {
         BloodSample sample = StackData.readBloodSample(inventory.getStackInSlot(SLOT_PRIMARY)).orElseThrow();
         ItemStack cells = new ItemStack(ModItems.CELL_CULTURE.get());
-        StackData.writeSpecies(cells, "cell_species", sample.species());
         ItemStack genome = new ItemStack(ModItems.GENOME_SAMPLE.get());
         StackData.writeSpecies(genome, "genome_species", sample.species());
 
@@ -458,11 +464,9 @@ public final class LabMachineBlockEntity extends BlockEntity implements MenuProv
 
     private void completeSequencing() {
         ItemStack sample = inventory.getStackInSlot(SLOT_PRIMARY);
-        if (!sample.isEmpty()) {
-            research.add(StackData.readSpecies(sample, "genome_species"));
-            consume(SLOT_PRIMARY, 1);
-            consume(SLOT_REAGENT, 1);
-        }
+        research.add(StackData.readSpecies(sample, "genome_species"));
+        consume(SLOT_PRIMARY, 1);
+        consume(SLOT_REAGENT, 1);
         consume(SLOT_CONTAINER, 1);
         ItemStack cartridge = new ItemStack(ModItems.RESEARCH_CARTRIDGE.get());
         StackData.writeResearch(cartridge, research);

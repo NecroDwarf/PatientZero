@@ -1,6 +1,8 @@
 package necrodwarf.patientzero.registry;
 
 import necrodwarf.patientzero.PatientZeroMod;
+import necrodwarf.patientzero.device.DecontaminationFrameBlockEntity;
+import necrodwarf.patientzero.device.StatusScannerBlockEntity;
 import necrodwarf.patientzero.lab.LabMachineBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -22,6 +24,23 @@ public final class ModBlockEntities {
                     ModBlocks.VIRUS_CONSTRUCTOR.get(),
                     ModBlocks.PETRI_INCUBATOR.get(),
                     ModBlocks.MEDICAL_ANALYZER.get()
+            ).build(null)
+    );
+
+    public static final Supplier<BlockEntityType<DecontaminationFrameBlockEntity>> DECONTAMINATION_FRAME =
+            REGISTER.register(
+                    "decontamination_frame",
+                    () -> BlockEntityType.Builder.of(
+                            DecontaminationFrameBlockEntity::new,
+                            ModBlocks.DECONTAMINATION_FRAME.get()
+                    ).build(null)
+            );
+
+    public static final Supplier<BlockEntityType<StatusScannerBlockEntity>> STATUS_SCANNER = REGISTER.register(
+            "status_scanner",
+            () -> BlockEntityType.Builder.of(
+                    StatusScannerBlockEntity::new,
+                    ModBlocks.STATUS_SCANNER.get()
             ).build(null)
     );
 

@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "patientzero:block/decontamination_frame_lower"
+    },
+    "facing=east,half=lower": {
+      "model": "patientzero:block/decontamination_frame_lower",
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=south,half=lower": {
+      "model": "patientzero:block/decontamination_frame_lower",
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=west,half=lower": {
+      "model": "patientzero:block/decontamination_frame_lower",
+      "y": 270,
+      "uvlock": true
+    },
+    "facing=north,half=upper": {
+      "model": "patientzero:block/decontamination_frame_upper"
+    },
+    "facing=east,half=upper": {
+      "model": "patientzero:block/decontamination_frame_upper",
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=south,half=upper": {
+      "model": "patientzero:block/decontamination_frame_upper",
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=west,half=upper": {
+      "model": "patientzero:block/decontamination_frame_upper",
+      "y": 270,
+      "uvlock": true
+    }
+  }
+}

@@ -5,6 +5,8 @@
     "patientzero:genome_sequencer",
     "patientzero:virus_constructor",
     "patientzero:petri_incubator",
-    "patientzero:medical_analyzer"
+    "patientzero:medical_analyzer",
+    "patientzero:decontamination_frame",
+    "patientzero:status_scanner"
   ]
 }

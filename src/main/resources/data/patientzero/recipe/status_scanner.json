@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["GSG", "RCR", "III"],
+  "key": {
+    "G": { "item": "minecraft:tinted_glass" },
+    "S": { "item": "minecraft:sculk_sensor" },
+    "R": { "item": "minecraft:redstone" },
+    "C": { "item": "minecraft:comparator" },
+    "I": { "item": "minecraft:iron_block" }
+  },
+  "result": { "id": "patientzero:status_scanner" }
+}
